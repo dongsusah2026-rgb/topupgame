@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DONG.STORE - Top Up Games</title>
+    <style>
+        /* Desain Background & Body */
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            color: #fff;
+            background: linear-gradient(rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.8)), 
+                        url('https://images.unsplash.com/photo-1511512578047-dfb367046420?q=80&w=2070') no-repeat center center fixed;
+            background-size: cover;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: auto;
+            background: rgba(30, 30, 30, 0.9);
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid #00d4ff;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+        }
+
+        h1 { text-align: center; color: #00d4ff; text-transform: uppercase; letter-spacing: 2px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; font-size: 14px; }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #444;
+            background: #222;
+            color: #fff;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+
+        input:focus, select:focus { border-color: #00d4ff; outline: none; }
+
+        .info-pembayaran {
+            background: rgba(0, 212, 255, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            display: none;
+            border: 1px dashed #00d4ff;
+        }
+
+        .btn-order {
+            width: 100%;
+            padding: 15px;
+            background: #00d4ff;
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: 0.3s;
+        }
+
+        .btn-order:hover { background: #0099cc; transform: translateY(-2px); }
+        .note { font-size: 12px; color: #aaa; margin-top: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>DONG.STORE</h1>
+    <p style="text-align:center; font-size: 12px;">Top Up Game Cepat & Terpercaya</p>
+
+    <div class="form-group">
+        <label>Pilih Game</label>
+        <select id="gameSelect" onchange="updateFields()">
+            <option value="">-- Pilih Game --</option>
+            <option value="Mobile Legends">Mobile Legends</option>
+            <option value="Free Fire">Free Fire</option>
+            <option value="Honor Of King">Honor Of King</option>
+            <option value="Lokapala">Lokapala</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label id="labelID">ID Game</label>
+        <input type="text" id="userID" placeholder="Contoh: 12345678" oninput="validateNumber(this)">
+        <span id="noteID" class="note"></span>
+    </div>
+
+    <div class="form-group" id="serverGroup" style="display:none;">
+        <label id="labelServer">Server</label>
+        <input type="text" id="userServer" placeholder="Contoh: 1234">
+        <span id="noteServer" class="note"></span>
+    </div>
+
+    <div class="form-group">
+        <label>Pilih Nominal</label>
+        <select id="nominalSelect">
+            <option value="">-- Pilih Nominal --</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label>Metode Pembayaran</label>
+        <select id="paymentSelect" onchange="showPaymentDetails()">
+            <option value="">-- Pilih Pembayaran --</option>
+            <option value="DANA">DANA (Manual)</option>
+            <option value="QRIS">QRIS</option>
+        </select>
+        
+        <div id="danaInfo" class="info-pembayaran">
+            <strong>Detail Transfer DANA:</strong><br>
+            A/n: Aji Paku Sadewa<br>
+            No. Dana: <span style="color:#00d4ff; font-size:18px;">08811519968</span><br>
+            <small>*Silakan transfer sesuai harga nominal.</small>
+        </div>
+    </div>
+
+    <button class="btn-order" onclick="gasOrder()">ORDER KE WHATSAPP</button>
+</div>
+
+<script>
+    const dataProduk = {
+        "Mobile Legends": ["5 Diamond Rp.2500", "11 Diamond Rp.5000", "53 Diamond Rp.18.500", "102 Diamond Rp.35.000", "154 Diamond Rp.50.000", "274 Diamond Rp.85.500", "Membership Mingguan Rp.28.500"],
+        "Free Fire": ["70 Diamond Rp. 11.500", "140 Diamond Rp. 22.500", "210 Diamond Rp. 31.500", "355 Diamond Rp. 50.500", "720 Diamond Rp. 99.500", "1075 Diamond Rp. 150.500", "Membership Minggu Rp. 31.500", "Membership Bulanan Rp. 95.500"],
+        "Honor Of King": ["16 Token Rp. 3500", "80 Token Rp. 17.500", "240 Token Rp. 48.500", "400 Token Rp. 85.500", "560 Token Rp. 110.000", "800 Token Rp. 155.500", "1200 Token Rp. 230.500", "2400 Token Rp. 475.500", "4000 Token Rp. 775.500", "8000 Token Rp. 1.775.500"],
+        "Lokapala": ["16 Citrine Rp. 8500", "48 Citrine Rp. 20.500", "164 Citrine Rp. 65.500", "266 Citrine Rp. 95.500", "336 Citrine Rp. 130.500", "518 Citrine Rp. 190.500", "880 Citirne Rp. 320.500", "1792 Citrine Rp. 655.500"]
+    };
+
+    function validateNumber(el) {
+        el.value = el.value.replace(/[^0-9]/g, ''); // Menghapus karakter selain angka
+    }
+
+    function updateFields() {
+        const game = document.getElementById("gameSelect").value;
+        const serverGroup = document.getElementById("serverGroup");
+        const userServer = document.getElementById("userServer");
+        const nominalSelect = document.getElementById("nominalSelect");
+        const noteID = document.getElementById("noteID");
+        const noteServer = document.getElementById("noteServer");
+
+        // Reset Fields
+        nominalSelect.innerHTML = '<option value="">-- Pilih Nominal --</option>';
+        userServer.readOnly = false;
+        userServer.value = "";
+        noteID.innerText = "";
+        noteServer.innerText = "";
+
+        if (game) {
+            dataProduk[game].forEach(p => {
+                let op = document.createElement("option");
+                op.value = p; op.text = p; nominalSelect.add(op);
+            });
+
+            if (game === "Mobile Legends") {
+                serverGroup.style.display = "block";
+                noteID.innerText = "*Wajib Angka Saja";
+                noteServer.innerText = "*Wajib Angka Saja";
+                userServer.oninput = function() { validateNumber(this); };
+            } else if (game === "Lokapala") {
+                serverGroup.style.display = "block";
+                userServer.value = "All Server";
+                userServer.readOnly = true;
+                userServer.oninput = null;
+            } else if (game === "Free Fire" || game === "Honor Of King") {
+                serverGroup.style.display = "none";
+                userServer.value = "Tanpa Server";
+                noteID.innerText = "*Wajib Angka Saja";
+            }
+        }
+    }
+
+    function showPaymentDetails() {
+        const pay = document.getElementById("paymentSelect").value;
+        document.getElementById("danaInfo").style.display = (pay === "DANA") ? "block" : "none";
+    }
+
+    function gasOrder() {
+        const game = document.getElementById("gameSelect").value;
+        const id = document.getElementById("userID").value;
+        const srv = document.getElementById("userServer").value;
+        const nom = document.getElementById("nominalSelect").value;
+        const pay = document.getElementById("paymentSelect").value;
+        const waAdmin = "6285267173498";
+
+        if (!game || !id || !nom || !pay) {
+            alert("Lengkapi data sebelum memesan!");
+            return;
+        }
+
+        const pesan = `*ORDER KONFIRMASI - DONG.STORE*%0A%0A` +
+                      `Game: ${game}%0A` +
+                      `ID Game: ${id}%0A` +
+                      `Server: ${srv}%0A` +
+                      `Nominal: ${nom}%0A` +
+                      `Metode Bayar: ${pay}%0A%0A` +
+                      `_Mohon segera diproses ya Min!_`;
+
+        window.open(`https://wa.me/${waAdmin}?text=${pesan}`, '_blank');
+    }
+</script>
+
+</body>
+</html>
